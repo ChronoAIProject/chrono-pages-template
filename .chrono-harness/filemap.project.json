@@ -82,6 +82,9 @@
       }
     }
   ],
+  "project_edges": [
+    {"from": "script:chrono-pages-renderer", "kind": "test-execution", "to": "test:chrono-pages-language-menu"}
+  ],
   "execution_plans": {
     "test:chrono-pages-language-menu": {
       "operations": [
