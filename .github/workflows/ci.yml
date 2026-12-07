@@ -56,6 +56,9 @@ env:
 
 jobs:
   plan:
+    if: >-
+      !(false && github.event.pull_request.draft) &&
+      (github.event_name != 'schedule' || startsWith(format('{0}/', github.repository), ''))
     name: Plan affected work
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -107,16 +110,7 @@ jobs:
         id: pr-toolchain
         if: github.event_name == 'pull_request' && (steps.plan.outputs.browser == 'true' || steps.plan.outputs.build == 'true' || steps.plan.outputs.stills == 'true')
         shell: bash
-        run: |
-          key=$(python3 tools/container/prepare.py --image-key)
-          image=ghcr.io/the-omega-institute/trureturing-books-toolchain
-          if manifest=$(docker buildx imagetools inspect "$image:inputs-$key"); then
-            digest=$(awk '$1 == "Digest:" {print $2; exit}' <<< "$manifest")
-            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
-            printf 'container={"image":"%s@%s","options":"--init --ipc=host"}\n' "$image" "$digest" >> "$GITHUB_OUTPUT"
-          else
-            echo "Using native setup for image inputs $key"
-          fi
+        run: bash tools/ci/resolve-toolchain.sh
 
       - name: Resolve one Pages URL for build cache keys
         if: steps.plan.outputs.build == 'true' || steps.plan.outputs.media == 'true' || steps.plan.outputs.films == 'true'
@@ -509,7 +503,10 @@ jobs:
           VARIANT: ${{ matrix.variant }}
         run: |
           python3 -c 'import json, os; books = json.loads(os.environ["BOOKS_JSON"]); assert books; print("\n".join(books))' > "$RUNNER_TEMP/selected-books"
-          mapfile -t books < "$RUNNER_TEMP/selected-books"
+          books=()
+          while IFS= read -r book; do
+            books+=("$book")
+          done < "$RUNNER_TEMP/selected-books"
           if [[ "$TARGET" == pdf || "$TARGET" == epub ]]; then
             python3 tools/ci/stills.py --ensure-books "${books[@]}"
             export TBOOK_STILLS_REQUIRE_CACHE=1
@@ -812,7 +809,7 @@ jobs:
   check:
     name: Check
     needs: [plan, validate, browser, stills, build, viz, viz-slow, media, films]
-    if: always()
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
