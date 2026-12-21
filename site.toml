@@ -7,7 +7,7 @@ repo = ""
 # Pages 根地址（PDF/EPUB 中的外链用它拼绝对地址）。留空则由 repo 推断为 https://<owner>.github.io/<name>/。
 base_url = ""
 # 站点界面语言；第一个为默认语言。每本书可以只启用其中一部分。
-languages = ["zh", "en"]
+languages = ["en", "zh"]
 # 路径以仓库根目录为基准。自定义首页发布后，生成的书目位于 library/。
 homepage = "pages/chrono/home.html"
 # 样式表使用发布路径。此文件由 static/ 复制到站点根目录。
