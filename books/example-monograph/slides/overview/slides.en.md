@@ -16,7 +16,7 @@ layout: cover
 
 <p class="kicker">Sample monograph · Slides</p>
 <h1 class="display">Golden Integers<br>and <em>Observability</em></h1>
-<p class="lead">A sample monograph distinguishing Lean verification, written proofs and open questions. Matching frozen Lean results take priority; written proofs include a DOI or source repository and a formalization request.</p>
+<p class="lead">The carry rules for golden integers illustrate what we can learn from Lean proofs, finite computations and open questions.</p>
 
 ---
 # 02 What the template guarantees
@@ -36,7 +36,7 @@ section: "Guarantees"
   <div class="g3 mt-l">
     <Stat value="33" label="Lean-verified results in the whole book" tone="ok" />
     <Stat value="3" label="open problems and conjectures in the whole book, marked OPEN" tone="warn" />
-    <Stat value="1" label="written proof, with a DOI or source repository and formalization request" />
+    <Stat value="64" label="pairs in the first chapter’s small table" />
   </div>
 </div>
 <Source>docs/ARCHITECTURE.md §1, §4; trureturing.lock.json</Source>
@@ -99,22 +99,21 @@ For all natural numbers $v_1, v_2$, the deficit $c(v_1, v_2)$ equals its reading
 <Source>D5/S1/Deficit/DeficitInteger.lean · Chapter 1, Theorem 1.2 and the proof of Theorem 1.3</Source>
 
 ---
-section: "Chapter 1 · Written proof"
+section: "Chapter 1 · Areas and sample frequencies"
 ---
 
 <div class="body">
-  <p class="kicker">Written proof · Proposition 1.12</p>
-  <h2 class="t">From phase areas to <em>limiting pair frequencies</em></h2>
-<TheoremCard class="mt-s" label="Proposition 1.12" title="Limiting frequencies of the deficit" status="written-proof" cite="rem-areas-not-frequencies" doi="10.1007/BF01475864" source="pp.313-352 (equidistribution; derived result)" request="https://github.com/the-omega-institute/trureturing-requests/issues/1">
-
-Let $a_n^+$ and $a_n^-$ be the proportions of $0\le v_1,v_2<n$ with deficit $+1$ and $-1$.
-
-$$\lim_{n\to\infty}a_n^+=\frac{1}{2\varphi^2},\qquad \lim_{n\to\infty}a_n^-=\frac{1}{2\varphi^4}.$$
-
-</TheoremCard>
-  <p class="lead mt">Weyl equidistribution gives interval proportions; products of rectangle counts and grid approximations extend this to the two phase triangles. This argument has no matching frozen Lean verification and has a registered request.</p>
+  <p class="kicker">Chapter 1 · A table of small values</p>
+  <h2 class="t">Count the deficits for <em>64 pairs</em></h2>
+  <p class="lead">Each input runs from 0 to 7. Count each deficit row by row and divide by 64.</p>
+  <div class="g3 mt-l">
+    <Stat value="10/64" label="Deficit +1" />
+    <Stat value="48/64" label="Deficit 0" />
+    <Stat value="6/64" label="Deficit −1" tone="magenta" />
+  </div>
+  <p class="lead mt">The positive share is 15.625%. Its triangle covers about 19.10% of the square. Lean checks the area integrals. Passing to the limit requires an equidistribution argument.</p>
 </div>
-<Source>Written argument · pf-deficit-frequencies · trureturing-requests#1</Source>
+<Source>Chapter 1 · A table of small values and the phase square</Source>
 
 ---
 # 06 Chapter 2
