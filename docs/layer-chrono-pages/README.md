@@ -29,9 +29,9 @@ styles = "pages/chrono/styles"
 | 发布路径 | 来源 |
 | --- | --- |
 | `./`、`project/guide/`、`library/` | 项目首页、设置指南和书目的通用入口 |
-| `zh/project/`、`en/project/` | 中文、英文项目首页 |
+| `zh/`、`en/` | 中文、英文项目首页 |
 | `zh/project/guide/`、`en/project/guide/` | 同语言的设置指南 |
-| `zh/`、`en/` | tbook 生成的中文、英文书目 |
+| `zh/library/`、`en/library/` | tbook 生成的中文、英文书目 |
 | `en/<slug>/`、`<slug>/en/` | 英文书籍介绍和英文正文；中文版使用 `zh` |
 | `styles/` | `pages/chrono/styles/` |
 | `site-theme.css` | 项目自己的 `static/site-theme.css` |
