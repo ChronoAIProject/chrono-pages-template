@@ -4,7 +4,7 @@
   "version": "1.4.1",
   "files": {
     "docs/layer-chrono-pages/README.md": {
-      "sha256": "39e3ec50f9e5f82294459bbd5c4cd3265432d4b0dc1af60edc4af29fa8b54423",
+      "sha256": "801f10070ccd77464407b048e86c54accb1526d39b4f8e52c0ae9e5ee8d06b4b",
       "mode": "100644"
     },
     "docs/layer-chrono-pages/themes.md": {
@@ -28,7 +28,7 @@
       "mode": "100644"
     },
     "pages/chrono/project_pages.py": {
-      "sha256": "d9ff89886870920e0c92f9c051827755fc67e0eccaa62c7c8dfca5cec82bf885",
+      "sha256": "7fa6f2b49bf5581116089a8d064a5e8b90cb8c86943c9c84f824d7dcab7b2ac5",
       "mode": "100644"
     },
     "pages/chrono/public/guide/index.html": {
@@ -112,7 +112,7 @@
       "mode": "100644"
     },
     "pages/chrono/verification/test_language_menu.py": {
-      "sha256": "952a6521585d538f3b5111fb2e363e6076d52fa68e1016577931f57c111b215b",
+      "sha256": "a2b2f99fd9abf25b318627760a26794f0559670ec24418b8435a7c81ed657a90",
       "mode": "100644"
     }
   }

@@ -1,15 +1,17 @@
 """Localize the bundled project homepage and guide, using tbook's published URL map."""
 
 from html import escape, unescape
+import hashlib
 import json
 from pathlib import Path
 import posixpath
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 LAYER = Path(__file__).resolve().parent
 EDITIONS = {"zh": ("zh-CN", "中文"), "en": ("en", "English")}
 LANGUAGE_LABELS = {"zh": "界面语言", "en": "Language"}
+
 
 def relative(target: str, page: str) -> str:
     """Return a link between two site-relative URLs (directory URLs end with /)."""
@@ -60,6 +62,52 @@ def render(source: Path, page: str, lang: str, explicit: bool, paths: dict, targ
     return html.replace("<!-- language menu -->", menu)
 
 
+def catalogue_html(html: str, lang: str, paths: dict[str, str]) -> str:
+    """Move a generated catalogue one level down and keep its links relative."""
+    page = paths[lang] if lang else "library/"
+    choices = {code: relative(target, page) for code, target in paths.items()}
+    html = re.sub(r' data-language-paths="[^"]+"',
+                  f' data-language-paths="{escape(json.dumps(choices))}"', html, count=1)
+
+    def link(match: re.Match) -> str:
+        attr, url, code = match.groups()
+        if code in choices:
+            return f'{attr}="{choices[code]}"'
+        if not lang or url.startswith(("#", "/")) or urlsplit(url).scheme:
+            return match[0]
+        return f'{attr}="../"' if url == "./" else f'{attr}="../{url}"'
+
+    if lang:
+        html = html.replace('class="logo" href="../"', 'class="logo" href="./"', 1)
+        html = re.sub(r'(<link rel="canonical" href="[^"]+/)"', r'\1library/"', html, count=1)
+    return re.sub(r'\b(href|src)="([^"]+)"(?= data-lang-set="([^"]+)")?', link, html)
+
+
+def move_catalogues(out: Path, paths: dict[str, str]) -> None:
+    manifest_file = out / "manifest.json"
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    digests = manifest["localized_catalogue_sha256"]
+    for lang, target in paths.items():
+        original = out / lang / "index.html"
+        data = original.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digests[lang]:
+            raise ValueError(f"Expected a generated catalogue at {original}")
+        destination = out / target / "index.html"
+        destination.parent.mkdir(exist_ok=True)
+        content = catalogue_html(data.decode("utf-8"), lang, paths).encode("utf-8")
+        destination.write_bytes(content)
+        digests[lang] = hashlib.sha256(content).hexdigest()
+        for book in manifest["books"]:
+            landing = out / lang / book["landing"] / "index.html"
+            if landing.is_file():
+                html = landing.read_text(encoding="utf-8")
+                html = html.replace('class="crumb" href="../"', 'class="crumb" href="../library/"', 1)
+                landing.write_text(html, encoding="utf-8")
+    neutral = out / "library/index.html"
+    neutral.write_text(catalogue_html(neutral.read_text(encoding="utf-8"), "", paths), encoding="utf-8")
+    manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def publish(out: Path, options: dict, languages: list[str]) -> None:
     mounts = {source: route + "/" for route, source in options.get("mounts", {}).items()}
     guide_mount = mounts.get("pages/chrono/public", "")
@@ -77,12 +125,14 @@ def publish(out: Path, options: dict, languages: list[str]) -> None:
     prefixes = json.loads(unescape(match[1])) if match else {}
     langs = [lang for lang in languages if lang in EDITIONS] or ["en"]
     neutral = {"home": "", "guide": (guide_mount or "project/") + "guide/"}
-    localized = {"home": guide_mount or "home.html", "guide": guide_mount + "guide/"}
+    localized = {"home": "", "guide": guide_mount + "guide/"}
+    if "home" in sources and prefixes:
+        move_catalogues(out, {lang: f"{lang}/library/" for lang in prefixes})
     routes = {}
     for lang in langs:
         targets = dict(neutral, catalogue=catalogue, theme=options.get("stylesheet", ""))
         if lang in prefixes:
-            targets["catalogue"] = lang + "/"
+            targets["catalogue"] = lang + "/" + ("library/" if "home" in sources else "")
         elif len(languages) > 1:
             targets["catalogue"] += "?lang=" + lang
         for kind in sources:
@@ -104,13 +154,14 @@ def publish(out: Path, options: dict, languages: list[str]) -> None:
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_text(html, encoding="utf-8")
 
-    if "home" in sources:
-        # tbook links the catalogue logo to the neutral custom homepage. Make the
-        # return trip language-specific too, including for readers without JS.
+    if "home" in sources and guide_mount:
         for lang in langs:
             if lang in prefixes:
-                page = out / lang / "index.html"
-                html = page.read_text(encoding="utf-8")
-                link = relative(routes[lang]["home"], lang + "/")
-                html = html.replace('class="logo" href="../"', f'class="logo" href="{escape(link)}"', 1)
-                page.write_text(html, encoding="utf-8")
+                alias = out / lang / guide_mount / "index.html"
+                alias.parent.mkdir(parents=True, exist_ok=True)
+                href = relative(routes[lang]["home"], f"{lang}/{guide_mount}")
+                alias.write_text(
+                    f'<!doctype html><meta charset="utf-8"><title>{EDITIONS[lang][1]}</title>'
+                    f'<script>location.replace("{href}" + location.search + location.hash)</script>'
+                    f'<meta http-equiv="refresh" content="0;url={href}">'
+                    f'<a href="{href}">{EDITIONS[lang][1]}</a>', encoding="utf-8")
