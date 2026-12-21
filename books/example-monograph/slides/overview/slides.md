@@ -16,7 +16,7 @@ layout: cover
 
 <p class="kicker">示例专著 · 演示文稿</p>
 <h1 class="display">黄金整数<br>与<em>可观测性</em></h1>
-<p class="lead">区分 Lean 验证、书面证明与开放问题的示例专著。已有匹配的冻结 Lean 验证时必须引用；书面证明附 DOI 或源论文仓库与形式化请求。</p>
+<p class="lead">沿着黄金整数的进位规则，看看 Lean 验证、有限计算与开放问题各自能告诉我们什么。</p>
 
 ---
 # 02 模板的保证
@@ -36,7 +36,7 @@ section: "模板的保证"
   <div class="g3 mt-l">
     <Stat value="33" label="条 Lean 验证结论（全书）" tone="ok" />
     <Stat value="3" label="个开放问题与猜想（全书），标为 OPEN" tone="warn" />
-    <Stat value="1" label="条书面证明，附 DOI 或源论文仓库与形式化请求" />
+    <Stat value="64" label="个数对，逐项核对第一章的小数值表" />
   </div>
 </div>
 <Source>docs/ARCHITECTURE.md §1、§4；trureturing.lock.json</Source>
@@ -99,22 +99,21 @@ section: "第一章 · 亏量"
 <Source>D5/S1/Deficit/DeficitInteger.lean · 第一章 定理1.2 与定理1.3 的证明</Source>
 
 ---
-section: "第一章 · 书面证明"
+section: "第一章 · 面积与样本频率"
 ---
 
 <div class="body">
-  <p class="kicker">Written proof · 命题 1.12</p>
-  <h2 class="t">从相位面积到<em>数对的极限频率</em></h2>
-<TheoremCard class="mt-s" label="命题1.12" title="亏量的极限频率" status="written-proof" cite="rem-areas-not-frequencies" doi="10.1007/BF01475864" source="pp.313-352 (equidistribution; derived result)" request="https://github.com/the-omega-institute/trureturing-requests/issues/1">
-
-令 $a_n^+$、$a_n^-$ 为 $0\le v_1,v_2<n$ 中亏量取 $+1$、$-1$ 的比例。
-
-$$\lim_{n\to\infty}a_n^+=\frac{1}{2\varphi^2},\qquad \lim_{n\to\infty}a_n^-=\frac{1}{2\varphi^4}.$$
-
-</TheoremCard>
-  <p class="lead mt">Weyl 等分布定理给出一维区间比例；矩形计数的乘积与网格夹逼把它推广到两个相位三角形。该推导尚无匹配的冻结 Lean 验证，已登记形式化请求。</p>
+  <p class="kicker">第一章 · 小数值表</p>
+  <h2 class="t">数一数 <em>64 个数对</em>的亏量</h2>
+  <p class="lead">两个输入各取 0 到 7。按行数出每种亏量出现的次数，再除以 64。</p>
+  <div class="g3 mt-l">
+    <Stat value="10/64" label="亏量为 +1" />
+    <Stat value="48/64" label="亏量为 0" />
+    <Stat value="6/64" label="亏量为 −1" tone="magenta" />
+  </div>
+  <p class="lead mt">正亏量占 15.625%，对应三角形的面积约为 19.10%。Lean 核验了面积积分。从样本频率走到极限还需要等分布论证。</p>
 </div>
-<Source>书面论证 · pf-deficit-frequencies · trureturing-requests#1</Source>
+<Source>第一章 · 小数值表与相位正方形</Source>
 
 ---
 # 06 第二章

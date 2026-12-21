@@ -197,28 +197,8 @@ $P$ 是图中左下三角形 $\{p_1 + p_2 < 1/\varphi\}$ 的面积，按竖直�
 
 若把 $(p(v_1), p(v_2))$ 换成单位正方形中均匀分布的随机点，[@thm-golden-phase] 中每块区域的概率就是它的面积：$P$、$N$ 分别是取 $+1$、$-1$ 的概率，$P - N$ 是期望。Lean 中两个积分因此名为 `positiveFrequency` 与 `negativeFrequency`，trureturing 的 Blueprint 页面 `Blueprint/D5/S1/Deficit/GoldenPhaseDistribution.md` 也把这三个数写成 freq(+1)、freq(−1) 与 E(c)。
 
-::: {.proposition #rem-areas-not-frequencies title="亏量的极限频率" status="written-proof" proof="pf-deficit-frequencies" doi="10.1007/BF01475864" source="pp.313-352 (equidistribution; derived result)" request="https://github.com/the-omega-institute/trureturing-requests/issues/1"}
-对 $n\ge1$，记 $a_n^+$、$a_n^-$ 分别为 $0\le v_1,v_2<n$ 的 $n^2$ 个数对中，$c(v_1,v_2)=+1$、$c(v_1,v_2)=-1$ 的比例。则
-
-$$
-\begin{aligned}
-\lim_{n\to\infty}a_n^+&=P=\frac{1}{2\varphi^2},\\
-\lim_{n\to\infty}a_n^-&=N=\frac{1}{2\varphi^4}.
-\end{aligned}
-$$
-
-这是由 Weyl 等分布定理推导的书面结论；所引论文没有使用本书的亏量记号。[@prop-phase-areas] 的 Lean 声明只计算两个积分，不包含这里的整数样本比例极限；这一极限尚无匹配的冻结声明。
-:::
-
-::: {.proof #pf-deficit-frequencies}
-因为 $\varphi$ 无理，Weyl 等分布定理[^equi] 给出 $p(v)=\{(v+1)\varphi\}$ 在 $[0,1)$ 中等分布。对半开矩形 $R=I\times J$，相位对落入 $R$ 的数对数等于落入 $I$ 的下标数与落入 $J$ 的下标数之积。除以 $n^2$，两个一维比例分别趋于区间长度，所以矩形内的比例趋于矩形面积。
-
-固定整数 $q\ge1$，用边长 $1/q$ 的半开网格分割单位正方形。完全落在相位三角形内的网格并给出内逼近，与它相交的网格并给出外逼近。两个并都只含有限个矩形，其样本比例由上一段趋于各自面积；内外逼近的差只在与边界相交的网格中。三角形的斜边与至多 $4q+4$ 个网格相交，每格面积 $1/q^2$，故面积差趋于零。先令 $n\to\infty$，再令 $q\to\infty$，夹逼得到每个三角形中的比例趋于面积。
-
-先由 [@thm-beatty-deficit] 得 $c=B$，再由 [@thm-golden-phase]，$c=+1$ 对应 $p_1+p_2<1/\varphi$，$c=-1$ 对应 $p_1+p_2\ge\varphi$；由 [@prop-phase-areas]，两块三角形的面积为 $P$、$N$，得到所述极限。这里从一维等分布推到数对与三角形的论证由作者和评审负责，尚未经过 Lean 内核检查。
-:::
-
-下表的比例是计算，只说明数值上很接近：
+::: {.example #rem-areas-not-frequencies title="面积与样本频率"}
+逐行数一数 [@ex-small-deficits] 的 $8\times 8$ 表格，$+1$ 出现 $10$ 次，$-1$ 出现 $6$ 次，分别占 $10/64$ 和 $6/64$。把边长改成 $n$，按 [@thm-beatty-deficit] 计算 $0\le v_1,v_2<n$ 的全部 $n^2$ 个亏量，再将两种计数各除以 $n^2$，就得到下表。
 
 | $n$ | $c = 1$ 的比例 | $c = -1$ 的比例 |
 | ---: | ---: | ---: |
@@ -226,12 +206,19 @@ $$
 | 100 | 0.1885 | 0.0719 |
 | 1000 | 0.1910 | 0.0729 |
 | 10000 | 0.1910 | 0.0729 |
+:::
+
+::: {.remark #pf-deficit-frequencies title="从计数到极限"}
+数值接近到四位小数，仍然只说明有限样本的情况。[@prop-phase-areas] 核验的是两个积分。要从整数数对的计数走到面积，还要解释相位点怎样铺满三角形。
+
+[《黄金整数与可观测性》原版命题 1.12 及书面证明](https://github.com/the-omega-institute/trureturing-books-template/blob/b052586049bb2de40c15264b3365dffd2bf27760/books/example-monograph/zh/ch01-golden-deficit.md?plain=1#L200-L219) 用 Weyl 等分布定理[^equi] 处理区间，再把矩形内的点数写成两个区间计数的乘积。用方格从内外夹住三角形，边界格子的总面积随网格加密趋于零。这一步由原书给出书面论证，超出上述 Lean 声明的范围。
+:::
 
 ::: {.viz src="golden-carry" preset="fill" height="500"}
 相位正方形：每个点是一对 $(p(v_1), p(v_2))$，$v_1, v_2$ 取遍小于 $n$ 的自然数，$n$ 写在图的标题里。青色点 $c = +1$，品红点 $c = -1$，灰点 $c = 0$，三种颜色被两条斜线分开；标题下一行给出两种颜色所占的比例与两块三角形的面积。
 :::
 
-[^equi]: 这是 Weyl 等分布定理的特例：$\alpha$ 为无理数时，序列 $\{n\alpha\}$（$n = 1, 2, 3, \dots$）在 $[0, 1)$ 中等分布，即对任意 $0 \le a < b \le 1$，满足 $\{n\alpha\} \in [a, b)$ 的 $n \le m$ 所占的比例当 $m \to \infty$ 时趋于 $b - a$（H. Weyl, Über die Gleichverteilung von Zahlen mod. Eins, *Math. Ann.* 77 (1916), 313–352，DOI: [10.1007/BF01475864](https://doi.org/10.1007/BF01475864)）。取 $\alpha = \varphi$ 并把下标平移一位，$p(v) = \{(v+1)\varphi\}$ 也等分布。$v_1$ 与 $v_2$ 各自取遍 $0, \dots, n-1$ 时，相位对的经验分布是两个一维经验分布的乘积，因而趋于正方形上的均匀分布；两个三角形的边界面积为零，所以比例趋于面积。
+[^equi]: H. Weyl，Über die Gleichverteilung von Zahlen mod. Eins，*Math. Ann.* 77 (1916)，313–352，DOI [10.1007/BF01475864](https://doi.org/10.1007/BF01475864)。
 
 ## 动手看一看
 
