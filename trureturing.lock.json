@@ -2,8 +2,8 @@
   "schema": "trureturing-books.lock.v1",
   "repo": "the-omega-institute/trureturing",
   "branch": "dev",
-  "commit": "1dedd71c81940e80cf46d513e2a743f21c5ae0ad",
-  "pinned_at": "2026-12-19T16:17:45Z",
+  "commit": "37c195e0b4b9b7a7f87805071bb3fc87a92f1074",
+  "pinned_at": "2026-12-22T06:46:28Z",
   "declarations": {
     "D5/S0/Carrier/Conj.trace": {
       "module": "D5/S0/Carrier/Conj",
