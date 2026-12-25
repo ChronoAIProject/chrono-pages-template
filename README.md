@@ -4,6 +4,25 @@
 
 用这个模板在 GitHub Pages 发布项目官网、自定义页面和图书目录。可以通过 **Use this template** 创建仓库，也可以把 `chrono-pages` 层安装到已有的 tbook 书库。首页、主题及挂载目录均由各项目配置。参见[官网配置、安装与 SDK 文档示例](docs/layer-chrono-pages/README.md)。
 
+## 选择整站或安装层
+
+先确认来源。下面两个版本的 `template.d/chrono-pages.toml` 都写着 1.4.1，使用内置首页时，生成的路径却不同。表中路径均相对于 `/<仓库名>/`。
+
+| 起点 | 第一步 | 中英文首页 | 中英文书目 |
+| --- | --- | --- | --- |
+| [整站模板](https://github.com/ChronoAIProject/chrono-pages-template/tree/ef2e357773bd1b3533a15acfc6048efdfde3f588) | 用 **Use this template** 创建仓库，按[快速开始](#快速开始)安装依赖。只建站时在 `[books]` 中设 `hide = ["example-*"]` | `zh/`、`en/` | `zh/library/`、`en/library/` |
+| 已有 tbook 书库 | 在书库根目录运行下方命令，再按[该标签的指南](https://github.com/ChronoAIProject/chrono-pages-template/blob/chrono-pages-v1.4.1/docs/layer-chrono-pages/README.md)合并配置 | `zh/project/`、`en/project/` | `zh/`、`en/` |
+
+两条路径均在 Books 模板 2.0.22 上验证，可用 `./tbook template list --json` 核对模板和层版本。安装层前确认书库支持自定义首页、样式表、目录挂载和构建后命令。已有首页和主题可继续使用，保留项目的 `site.toml` 和 `static/site-theme.css`。升级前用 `./tbook template update --layer chrono-pages --dry-run` 核对差异。
+
+```sh
+./tbook template install chrono-pages --source https://github.com/ChronoAIProject/chrono-pages-template.git --to chrono-pages-v1.4.1
+```
+
+两种方式都用 `./tbook build site` 生成 `_site/`，再用 `./tbook serve` 打开带仓库前缀的地址。内置设置指南在 `zh/project/guide/` 和 `en/project/guide/`。
+
+[挂载 SDK 文档](docs/layer-chrono-pages/README.md#挂载-sdk-文档)是可选配置。模板演示站未挂载 SDK。若构建报 `site.mounts.sdk: expected a repository directory at 'site/dist'`，先构建 SDK，再确认**站点仓库**内已有 `site/dist/index.html`。设置 `sdk = "site/dist"` 后重新构建，核对 `_site/sdk/index.html` 和 `/<仓库名>/sdk/` 下的语言页与资源。
+
 ## 图书出版
 
 **出版显式区分 Lean 内核验证、书面证明与开放问题的专著。** 一个仓库容纳多本书、多种语言（默认中文与英文），一次编写，导出为在线 HTML、PDF（深色屏幕版 / 白底印刷版）与 Apple Books 兼容的 EPUB，配交互可视化、视频与演示文稿，经 GitHub Pages 与 Release 自动发布。
